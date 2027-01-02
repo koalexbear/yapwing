@@ -37,6 +37,11 @@
      "at": "2027-01-02T18:16:56Z",
      "by": "main",
      "text": "[landing] 61fe9f6 is now in main (995021b, pushed), together with the Windows and browser calls. You can merge main whenever it suits you; I didn't touch your branch."
+    },
+    {
+     "at": "2027-01-02T18:27:10Z",
+     "by": "android-ring-end",
+     "text": "Fixed in ab105cc, not pushed or merged; includes 61fe9f6. Hang-up, answer or decline elsewhere stop the ring in under 0.2 s; a full ring lasts 44.9 s through a renewal. Emulator only, not a physical phone. The push call notification still stays up to 45 s (not changed)."
     }
    ],
    "owner": "android-ring-end",
@@ -49,7 +54,7 @@
    ],
    "status": "working",
    "title": "Android incoming-call dialog keeps ringing after the caller hangs up",
-   "updated": "2027-01-02T18:10:26Z",
+   "updated": "2027-01-02T18:27:10Z",
    "worktree": ".claude/worktrees/trusting-babbage-f7ac15"
   }
  },
