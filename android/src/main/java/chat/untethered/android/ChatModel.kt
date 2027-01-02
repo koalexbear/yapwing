@@ -108,6 +108,7 @@ class ChatModel(app: Application) : AndroidViewModel(app) {
     private var foreground = false
     private var sync: Job? = null
     private var verification: TaskHandle? = null
+    private var directRooms: TaskHandle? = null
     private var timeline: Timeline? = null
     private var listener: TaskHandle? = null
     private var timelineUpdates: Job? = null
@@ -280,6 +281,16 @@ class ChatModel(app: Application) : AndroidViewModel(app) {
                 }
             })
         }
+        // m.direct often arrives in a sync of its own, which names no room to refresh.
+        directRooms = c.observeAccountDataEvent(AccountDataEventType.Direct, object : AccountDataListener {
+            override fun onChange(event: AccountDataEvent) {
+                val marked = (event as? AccountDataEvent.Direct)?.map?.values?.flatten() ?: return
+                viewModelScope.launch {
+                    // Reread the DMs already listed too: this may have unmarked one.
+                    if (client === c) refreshRooms(c, marked.toSet() + places.filter { it.direct }.map { it.id })
+                }
+            }
+        })
         refreshRooms(c)
         syncIfVisible()
     }
@@ -1095,7 +1106,10 @@ class ChatModel(app: Application) : AndroidViewModel(app) {
         dirtyRooms.clear()
         verification?.cancel()
         verification?.close()
+        directRooms?.cancel()
+        directRooms?.close()
         verification = null
+        directRooms = null
         user = null
         verified = false
         pendingRoom = null
@@ -1134,6 +1148,8 @@ class ChatModel(app: Application) : AndroidViewModel(app) {
         emojiVerification?.close()
         verification?.cancel()
         verification?.close()
+        directRooms?.cancel()
+        directRooms?.close()
         cancelBrowser()
     }
 
