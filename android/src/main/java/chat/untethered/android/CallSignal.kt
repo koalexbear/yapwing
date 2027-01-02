@@ -21,6 +21,7 @@ import uniffi.ruma_events.stateEventTypeFromString
 
 internal const val CALL_MEMBER = "org.matrix.msc3401.call.member"
 internal const val CALL_RING = "org.matrix.msc4075.rtc.notification"
+internal const val CALL_DECLINE = "org.matrix.msc4310.rtc.decline"
 internal const val CALL_KEY = "io.element.call.encryption_keys"
 internal const val CALL_SLOT = "m.call#ROOM"
 private const val SLOT_EVENT = "org.matrix.msc4143.rtc.slot"
@@ -375,6 +376,35 @@ internal class CallSignal(val client: Client, val room: Room, private val video:
 
     companion object {
         fun freshKey() = ByteArray(32).also { SecureRandom().nextBytes(it) }
+
+        /**
+         * Whether a checked [ring] still asks for an answer: its caller is in the call
+         * they rang for, and [me] hasn't joined it on a device other than [device].
+         * A caller renews their membership with a new event for the same device and start.
+         */
+        fun stillRinging(
+            ring: CallOffer,
+            me: String,
+            device: String,
+            members: List<RoomStateEvent>,
+        ): Boolean {
+            var caller = false
+            for (e in members) {
+                val c = JSONObject(e.contentJson)
+                if (c.optString("application") != "m.call") continue
+                val since = c.optLong("created_ts", e.timestamp?.toLong() ?: 0)
+                if (e.stateKey == "_${ring.caller}_${ring.device}_m.call" && since == ring.created)
+                    caller = true
+                // A device that died in an earlier call may have left an expired one.
+                else if (
+                    e.sender == me &&
+                        e.stateKey != "_${me}_${device}_m.call" &&
+                        since + c.optLong("expires", 14_400_000L) > System.currentTimeMillis()
+                )
+                    return false
+            }
+            return caller
+        }
 
         fun offer(room: String, me: String, event: RoomMessageLikeEvent): CallOffer? =
             if (event.encryptionInfo?.senderId != event.sender) null

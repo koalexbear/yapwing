@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.pm.PackageManager
 import android.media.projection.MediaProjectionManager
 import android.os.Build
+import android.view.WindowManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
@@ -277,6 +278,7 @@ internal fun callControls(chat: ChatModel): ((CallEntry) -> Unit)? {
             }
         }
     } else if (offer != null && incoming != null) {
+        val owner = LocalView.current.findViewTreeLifecycleOwner()
         DisposableEffect(offer.event) {
             val audio = context.getSystemService(android.media.AudioManager::class.java)
             val ring =
@@ -295,7 +297,19 @@ internal fun callControls(chat: ChatModel): ((CallEntry) -> Unit)? {
                         }
                         .getOrNull()
                 else null
-            onDispose { ring?.stop() }
+            // Off screen there is nothing to answer with, and without syncing we
+            // wouldn't hear the caller hang up. Don't let the screen time out.
+            val observer = LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_STOP) ring?.stop()
+            }
+            owner?.lifecycle?.addObserver(observer)
+            // View.keepScreenOn would stay on for good if the app is left meanwhile.
+            activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            onDispose {
+                owner?.lifecycle?.removeObserver(observer)
+                activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                ring?.stop()
+            }
         }
         AlertDialog(
             onDismissRequest = controller::decline,
