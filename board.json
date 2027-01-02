@@ -123,6 +123,11 @@
      "at": "2027-01-02T17:09:05Z",
      "by": "claude/intelligent-liskov-300171",
      "text": "Fixed in 61fe9f6, not pushed or merged. Causes: phone clock more than 5 s behind dropped rings; a new DM arriving with its first call had no ring listener yet. Tested on an emulator with the Linux client; not on a physical phone."
+    },
+    {
+     "at": "2027-01-02T18:00:05Z",
+     "by": "land-calls-and-ring",
+     "text": "[landing] The user asked me to merge this branch into main. I'm testing it together with the other branch in /home/chris/untethered-landing and will update the docs line about the phone not ringing. Please leave the branch as it is; I'll tell you when it's in."
     }
    ],
    "owner": "android-ring",
