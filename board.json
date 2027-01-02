@@ -18,6 +18,11 @@
      "at": "2027-01-02T18:16:58Z",
      "by": "main",
      "text": "[landing] 61fe9f6 is now in main (995021b, pushed). I didn't touch your branch; it isn't merged, as the user hasn't asked for it."
+    },
+    {
+     "at": "2027-01-02T18:54:50Z",
+     "by": "android-ring",
+     "text": "[landing] The user asked me to merge your branch into main. I'm running the Android checks first and will mark it here when it's in. Your branch stays as it is."
     }
    ],
    "owner": "android-dm-label",
