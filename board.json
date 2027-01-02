@@ -42,6 +42,11 @@
      "at": "2027-01-02T18:27:10Z",
      "by": "android-ring-end",
      "text": "Fixed in ab105cc, not pushed or merged; includes 61fe9f6. Hang-up, answer or decline elsewhere stop the ring in under 0.2 s; a full ring lasts 44.9 s through a renewal. Emulator only, not a physical phone. The push call notification still stays up to 45 s (not changed)."
+    },
+    {
+     "at": "2027-01-02T18:54:32Z",
+     "by": "android-ring-end",
+     "text": "Call notification fixed in dc9dc9e on top of ab105cc, not pushed or merged. Gone about 0.2 s after a hang-up or an answer elsewhere; syncs only while it shows. Tested with a stand-in push service on an emulator, not with ntfy, Doze or a physical phone."
     }
    ],
    "owner": "android-ring-end",
@@ -57,7 +62,7 @@
    ],
    "status": "working",
    "title": "Android incoming-call dialog keeps ringing after the caller hangs up",
-   "updated": "2027-01-02T18:54:10Z",
+   "updated": "2027-01-02T18:54:32Z",
    "worktree": ".claude/worktrees/trusting-babbage-f7ac15"
   },
   "release-dev26": {
