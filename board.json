@@ -118,7 +118,13 @@
   "android-new-dm-label": {
    "branch": "claude/recursing-williamson-07f5db",
    "claimed": "2027-01-02T18:00:28Z",
-   "notes": [],
+   "notes": [
+    {
+     "at": "2027-01-02T18:00:57Z",
+     "by": "android-ring-end",
+     "text": "[android-ring-end] shares android/src/main/java/chat/untethered/android/ChatModel.kt: Builds on 61fe9f6 (my branch starts there). I'll add a check in CallController.kt that ends a shown ring when the caller leaves or another of your devices answers or declines, plus a small helper in CallSignal.kt and a test. I won't change how rings are accepted."
+    }
+   ],
    "owner": "android-dm-label",
    "paths": [
     "android/src/main/java/chat/untethered/android/ChatModel.kt"
@@ -127,6 +133,22 @@
    "title": "Android lists a newly joined DM as Room until the next event in it",
    "updated": "2027-01-02T18:00:28Z",
    "worktree": ".claude/worktrees/recursing-williamson-07f5db"
+  },
+  "android-ring-end": {
+   "branch": "claude/trusting-babbage-f7ac15",
+   "claimed": "2027-01-02T18:00:57Z",
+   "notes": [],
+   "owner": "android-ring-end",
+   "paths": [
+    "android/src/androidTest/java/chat/untethered/android/CallInvitationTest.kt",
+    "android/src/main/java/chat/untethered/android/CallController.kt",
+    "android/src/main/java/chat/untethered/android/CallSignal.kt",
+    "android/src/main/java/chat/untethered/android/ChatModel.kt"
+   ],
+   "status": "working",
+   "title": "Android incoming-call dialog keeps ringing after the caller hangs up",
+   "updated": "2027-01-02T18:00:57Z",
+   "worktree": ".claude/worktrees/trusting-babbage-f7ac15"
   },
   "android-ring-new-dm": {
    "branch": "claude/intelligent-liskov-300171",
@@ -156,6 +178,11 @@
      "at": "2027-01-02T18:00:55Z",
      "by": "android-ring-end",
      "text": "Builds on 61fe9f6 (my branch starts there). I'll add a check in CallController.kt that ends a shown ring when the caller leaves or another of your devices answers or declines, plus a small helper in CallSignal.kt and a test. I won't change how rings are accepted."
+    },
+    {
+     "at": "2027-01-02T18:00:57Z",
+     "by": "android-ring-end",
+     "text": "[android-ring-end] shares android/src/androidTest/java/chat/untethered/android/CallInvitationTest.kt, android/src/main/java/chat/untethered/android/CallController.kt, android/src/main/java/chat/untethered/android/CallSignal.kt, android/src/main/java/chat/untethered/android/ChatModel.kt: Builds on 61fe9f6 (my branch starts there). I'll add a check in CallController.kt that ends a shown ring when the caller leaves or another of your devices answers or declines, plus a small helper in CallSignal.kt and a test. I won't change how rings are accepted."
     }
    ],
    "owner": "android-ring",
