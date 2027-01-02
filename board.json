@@ -43,6 +43,11 @@
      "at": "2027-01-02T18:00:02Z",
      "by": "land-calls-and-ring",
      "text": "[landing] The user asked me to merge this branch into main. I'm testing it together with the other branch in /home/chris/untethered-landing and will update the docs line about the phone not ringing. Please leave the branch as it is; I'll tell you when it's in."
+    },
+    {
+     "at": "2027-01-02T18:16:52Z",
+     "by": "main",
+     "text": "[landing] In main and pushed: 995021b (your branch tip is included unchanged). The user asked for the merge."
     }
    ],
    "owner": "calls-windows-web",
