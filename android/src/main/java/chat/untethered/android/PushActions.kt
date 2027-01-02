@@ -4,6 +4,7 @@ import android.app.*
 import android.content.*
 import android.net.Uri
 import android.os.Build
+import android.os.SystemClock
 import androidx.work.*
 import java.util.UUID
 import kotlinx.coroutines.*
@@ -66,11 +67,13 @@ internal object PushActions {
             .enqueueUniqueWork("ring:$profile:$event", ExistingWorkPolicy.KEEP, job)
     }
 
-    fun show(c: Context, profile: String, ring: CallOffer) {
+    /** Returns whether it posted the notification. */
+    @Synchronized
+    fun show(c: Context, profile: String, ring: CallOffer): Boolean {
         val ttl = ring.expires - System.currentTimeMillis()
-        if (ttl <= 0) return
+        if (ttl <= 0) return false
         val app = c.applicationContext as Untethered
-        if (app.chatVisible || app.ongoingCall != null || app.account.profile != profile) return
+        if (app.chatVisible || app.ongoingCall != null || app.account.profile != profile) return false
         val nonce = UUID.randomUUID().toString()
         val vault = app.account.pushVault
         vault.write(
@@ -126,6 +129,7 @@ internal object PushActions {
                 .setSmallIcon(R.drawable.yapwing)
                 .setContentTitle(if (ring.video) "Incoming video call" else "Incoming voice call")
                 .setContentText(c.getString(R.string.app_name))
+                .addExtras(android.os.Bundle().apply { putString("event", ring.event) })
                 .setContentIntent(open(false))
                 .setVisibility(Notification.VISIBILITY_PRIVATE)
                 .setCategory(Notification.CATEGORY_CALL)
@@ -150,6 +154,22 @@ internal object PushActions {
             }
         )
             manager.cancel(ring.room, 1)
+        return true
+    }
+
+    fun showing(c: Context, ring: CallOffer) =
+        c.getSystemService(NotificationManager::class.java).activeNotifications.any {
+            it.id == NOTICE && it.notification.extras.getString("event") == ring.event
+        }
+
+    /** Takes down [ring]'s notification, unless another ring's has replaced it. */
+    @Synchronized
+    fun dismiss(c: Context, profile: String, ring: CallOffer) {
+        val vault = (c.applicationContext as Untethered).account.pushVault
+        val current = vault.read("$profile-ring")?.let(::JSONObject) ?: return
+        if (current.optString("event") != ring.event) return
+        vault.write("$profile-ring", null)
+        c.getSystemService(NotificationManager::class.java).cancel(NOTICE)
     }
 
     @Synchronized
@@ -293,6 +313,17 @@ class PushEventWorker(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
                                         }
                                     },
                                 )
+                            val declined = CompletableDeferred<Unit>()
+                            val decline =
+                                r.subscribeToMessageLikeEvents(
+                                    messageLikeEventTypeFromString(CALL_DECLINE),
+                                    object : RoomMessageLikeEventsListener {
+                                        override fun onEvent(eventData: RoomMessageLikeEvent) {
+                                            if (CallSignal.declined(me, eventData) == event)
+                                                declined.complete(Unit)
+                                        }
+                                    },
+                                )
                             try {
                                 app.account.sync(c, 0u)
                                 for (sticky in
@@ -315,16 +346,21 @@ class PushEventWorker(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
                                             )
                                             ?.let(received::complete)
                                 }
-                                val offer = withTimeoutOrNull(1200) { received.await() }
+                                val offer =
+                                    withTimeoutOrNull(1200) { received.await() }
+                                        ?: CallController.pushedRing(c, r, event)
                                 if (offer != null) {
                                     CallController.validateCallOffer(c, offer)?.let {
-                                        PushActions.show(app, id, it)
+                                        if (!declined.isCompleted && PushActions.show(app, id, it))
+                                            follow(app, c, id, it, declined)
                                     }
                                     return@use
                                 }
                             } finally {
                                 listener.cancel()
                                 listener.close()
+                                decline.cancel()
+                                decline.close()
                             }
                         }
                     }
@@ -395,4 +431,47 @@ class PushEventWorker(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
                 if (reply != null && !retry) app.account.pushVault.write(reply, null)
             }
         }
+
+    /**
+     * Syncs while [ring]'s notification is up, and takes it down when the ring is over:
+     * no push tells us that the caller hung up or that you answered on another device.
+     */
+    private suspend fun follow(
+        app: Untethered,
+        client: Client,
+        profile: String,
+        ring: CallOffer,
+        declined: Deferred<Unit>,
+    ) = coroutineScope {
+        val over = launch { CallController.untilOver(client, ring) }
+        val posted = SystemClock.elapsedRealtime()
+        var shown = false
+        var sync: Job? = null
+        while (ring.expires > System.currentTimeMillis()) {
+            val showing = PushActions.showing(app, ring)
+            shown = shown || showing
+            // Android shows it a moment later, or never if the category is blocked.
+            if (!showing && (shown || SystemClock.elapsedRealtime() - posted > 2_000)) break
+            if (over.isCompleted || declined.isCompleted) {
+                PushActions.dismiss(app, profile, ring)
+                break
+            }
+            // The open app and a call sync for themselves. Other pushes wait for our
+            // sync to return, so don't poll for long.
+            if (app.chatVisible || app.ongoingCall != null) sync?.cancel()
+            else if (sync?.isActive != true)
+                sync = launch {
+                    try {
+                        app.account.syncedFromPush.set(true)
+                        app.account.sync(client, 2_000u)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        delay(1_000)
+                    }
+                }
+            delay(250)
+        }
+        coroutineContext.cancelChildren()
+    }
 }

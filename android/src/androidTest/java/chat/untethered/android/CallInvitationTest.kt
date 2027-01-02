@@ -98,4 +98,16 @@ class CallInvitationTest {
         assertTrue(rings(calling, member(me, "DESKTOP", now - 900_000)))
         assertTrue(rings(calling, member("@third:example.org", "THIRD", now)))
     }
+
+    @Test
+    fun onlyYourOwnDeclineEndsYourRing() {
+        val me = "@listener:example.org"
+        val body = JSONObject().put("m.relates_to",
+            JSONObject().put("rel_type", "m.reference").put("event_id", "\$ring"))
+        val decline = RoomMessageLikeEvent(messageLikeEventTypeFromString(CALL_DECLINE), "\$decline",
+            me, 0uL, body.toString(), null)
+        assertEquals("\$ring", CallSignal.declined(me, decline))
+        assertNull(CallSignal.declined(me, decline.copy(sender = "@third:example.org")))
+        assertNull(CallSignal.declined(me, decline.copy(contentJson = "{}")))
+    }
 }

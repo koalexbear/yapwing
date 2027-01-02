@@ -406,6 +406,14 @@ internal class CallSignal(val client: Client, val room: Room, private val video:
             return caller
         }
 
+        /** The ring that [me] declined with this event, on whichever device. */
+        fun declined(me: String, event: RoomMessageLikeEvent): String? =
+            if (event.sender != me) null
+            else
+                runCatching {
+                    JSONObject(event.contentJson).getJSONObject("m.relates_to").getString("event_id")
+                }.getOrNull()
+
         fun offer(room: String, me: String, event: RoomMessageLikeEvent): CallOffer? =
             if (event.encryptionInfo?.senderId != event.sender) null
             else
