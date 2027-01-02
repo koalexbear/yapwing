@@ -2,12 +2,11 @@
 
 Written by `scripts/work.py`; see AGENTS.md. Don't edit by hand.
 
-| ID | Title | Agent | Branch | Status | Updated | Paths |
-|---|---|---|---|---|---|---|
-| release-dev26 | Android release 0.1-dev.26 in the F-Droid repository | release-dev26 | `release-dev26` | working | 2027-01-02T18:49:30Z | `android/build.gradle.kts`, `fastlane/metadata/android/en-US/changelogs` |
+Nothing claimed.
 
 ## Done
 
+- 2027-01-02 **release-dev26** Android release 0.1-dev.26 in the F-Droid repository (release-dev26): merged as 7391e8c, tagged v0.1-dev.26, pushed, and published to the F-Droid repository on gh-pages (a35a1fa); files online match the local ones. Same signer as dev.25; updated over dev.25 on an emulator. Ring and call-notification fixes tested with a stand-in push service on an emulator, not on a physical phone.
 - 2027-01-02 **android-ring-end** Android incoming-call dialog keeps ringing after the caller hangs up (android-ring-end): merged as 55b58c4 (branch tip f50f076), pushed. On Android the incoming-call dialog and the call notification, with their sound, end when the caller hangs up or you answer or decline on another device; the app syncs in the background only while the notification shows. Tested on an emulator with a stand-in push service; not tried with a real push service, battery saver, a locked phone or a physical phone.
 - 2027-01-02 **android-new-dm-label** Android lists a newly joined DM as Room until the next event in it (android-dm-label): merged as ebbec84 (a245128) and pushed. A new DM is listed as a DM within about 2 s of m.direct arriving, also after accepting an invitation in the app. Tested on an emulator, not on a physical phone.
 - 2027-01-02 **P1-P2-calls-windows-web** Calls in the Windows and browser clients (calls-windows-web): merged as 995021b (branch tip 9109499). Browser calls tested in Chromium and Firefox; Windows calls only under Wine. Not tried: a real Windows computer, the Windows client's camera, sound with a share there, Safari.
@@ -37,4 +36,3 @@ Written by `scripts/work.py`; see AGENTS.md. Don't edit by hand.
 - 2026-12-19 **android-navigation** Android navigation, chat actions, call entry and direct alert visibility (android-navigation): Merged and verified on origin/main at 8336e2a. Android dev.19 navigation, replies, muted join and alerts verified on emulator; Android build, lint, instrumentation, history, navigation and required Rust checks passed.
 - 2026-12-17 **android-live** Show Android sender and message alerts and follow the live conversation on arrival (android-live): Merged and verified on origin/main at f9b2601. Android dev.18 sender previews and live chat verified on Pixel and emulator; history fixture, Android instrumentation, lint and all required desktop checks passed.
 - 2026-12-17 **android-yapwing** Yapwing Android preview: branding, share and call UI, notification registration and recovery (android-yapwing): Merged and verified on origin/main at e2b8d6f. Android 0.1-dev.17; Pixel and emulator share, call and direct alert checks passed, as did Android instrumentation, lint and all required desktop checks.
-- 2026-12-09 **direct-video-embed** Play direct video links in message previews (direct-video-embed): Merged and verified on origin/main at cea7d94; all 608 enabled tests and both cross-target checks passed.

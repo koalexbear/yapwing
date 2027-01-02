@@ -1,26 +1,5 @@
 {
- "claims": {
-  "release-dev26": {
-   "branch": "release-dev26",
-   "claimed": "2027-01-02T18:49:30Z",
-   "notes": [
-    {
-     "at": "2027-01-02T18:54:49Z",
-     "by": "android-ring",
-     "text": "[landing] The user asked me directly to merge claude/recursing-williamson-07f5db (a245128, new DM label, ChatModel.kt only) into main now. I'm running the Android checks, then pushing a merge commit to main. I won't touch your branch, build.gradle.kts or the changelogs; your release branch will need main merged in."
-    }
-   ],
-   "owner": "release-dev26",
-   "paths": [
-    "android/build.gradle.kts",
-    "fastlane/metadata/android/en-US/changelogs"
-   ],
-   "status": "working",
-   "title": "Android release 0.1-dev.26 in the F-Droid repository",
-   "updated": "2027-01-02T18:49:30Z",
-   "worktree": "../untethered-dev26"
-  }
- },
+ "claims": {},
  "done": [
   {
    "branch": "main",
@@ -1668,6 +1647,15 @@
    "owner": "android-ring-end",
    "result": "merged as 55b58c4 (branch tip f50f076), pushed. On Android the incoming-call dialog and the call notification, with their sound, end when the caller hangs up or you answer or decline on another device; the app syncs in the background only while the notification shows. Tested on an emulator with a stand-in push service; not tried with a real push service, battery saver, a locked phone or a physical phone.",
    "title": "Android incoming-call dialog keeps ringing after the caller hangs up"
+  },
+  {
+   "branch": "release-dev26",
+   "claimed": "2027-01-02T18:49:30Z",
+   "finished": "2027-01-02T19:31:56Z",
+   "id": "release-dev26",
+   "owner": "release-dev26",
+   "result": "merged as 7391e8c, tagged v0.1-dev.26, pushed, and published to the F-Droid repository on gh-pages (a35a1fa); files online match the local ones. Same signer as dev.25; updated over dev.25 on an emulator. Ring and call-notification fixes tested with a stand-in push service on an emulator, not on a physical phone.",
+   "title": "Android release 0.1-dev.26 in the F-Droid repository"
   }
  ]
 }
