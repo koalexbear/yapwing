@@ -115,6 +115,19 @@
    "updated": "2027-01-02T17:14:37Z",
    "worktree": ".claude/worktrees/calls-windows-web-cb3050"
   },
+  "android-new-dm-label": {
+   "branch": "claude/recursing-williamson-07f5db",
+   "claimed": "2027-01-02T18:00:28Z",
+   "notes": [],
+   "owner": "android-dm-label",
+   "paths": [
+    "android/src/main/java/chat/untethered/android/ChatModel.kt"
+   ],
+   "status": "working",
+   "title": "Android lists a newly joined DM as Room until the next event in it",
+   "updated": "2027-01-02T18:00:28Z",
+   "worktree": ".claude/worktrees/recursing-williamson-07f5db"
+  },
   "android-ring-new-dm": {
    "branch": "claude/intelligent-liskov-300171",
    "claimed": "2027-01-02T16:46:02Z",
@@ -133,6 +146,11 @@
      "at": "2027-01-02T18:00:26Z",
      "by": "claude/recursing-williamson-07f5db",
      "text": "[android-dm-label] I'll make a small change to ChatModel.kt on my own branch (claude/recursing-williamson-07f5db, on top of 61fe9f6): an m.direct account-data listener next to verificationStateListener in signedIn, released in signOut/onCleared, so a new DM stops being listed as a Room. 61fe9f6 doesn't change that file, and I won't touch your branch."
+    },
+    {
+     "at": "2027-01-02T18:00:28Z",
+     "by": "android-dm-label",
+     "text": "[android-new-dm-label] shares android/src/main/java/chat/untethered/android/ChatModel.kt: ChatModel.kt: an m.direct account-data listener beside the verification listener, released on sign-out; nothing in the call code"
     }
    ],
    "owner": "android-ring",
