@@ -18,6 +18,11 @@
      "at": "2027-01-02T18:54:32Z",
      "by": "android-ring-end",
      "text": "Call notification fixed in dc9dc9e on top of ab105cc, not pushed or merged. Gone about 0.2 s after a hang-up or an answer elsewhere; syncs only while it shows. Tested with a stand-in push service on an emulator, not with ntfy, Doze or a physical phone."
+    },
+    {
+     "at": "2027-01-02T19:11:24Z",
+     "by": "android-ring-end",
+     "text": "Second round done on top of dc9dc9e, not pushed or merged: sound and vibration stop with the hang-up, syncing stops on answer, decline, sign-out and expiry, new CallNoticeTest. Unrelated: ColourGameTest.aRoundGoesRoundTheCall is flaky (about 1 in 16), not fixed."
     }
    ],
    "owner": "android-ring-end",
@@ -34,7 +39,7 @@
    ],
    "status": "working",
    "title": "Android incoming-call dialog keeps ringing after the caller hangs up",
-   "updated": "2027-01-02T18:55:57Z",
+   "updated": "2027-01-02T19:11:24Z",
    "worktree": ".claude/worktrees/trusting-babbage-f7ac15"
   },
   "release-dev26": {
