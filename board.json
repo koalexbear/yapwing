@@ -134,9 +134,9 @@
    "paths": [
     "android/src/main/java/chat/untethered/android/ChatModel.kt"
    ],
-   "status": "working",
+   "status": "review",
    "title": "Android lists a newly joined DM as Room until the next event in it",
-   "updated": "2027-01-02T18:00:28Z",
+   "updated": "2027-01-02T18:10:19Z",
    "worktree": ".claude/worktrees/recursing-williamson-07f5db"
   },
   "android-ring-end": {
