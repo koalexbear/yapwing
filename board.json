@@ -23,6 +23,11 @@
      "at": "2027-01-02T19:11:24Z",
      "by": "android-ring-end",
      "text": "Second round done on top of dc9dc9e, not pushed or merged: sound and vibration stop with the hang-up, syncing stops on answer, decline, sign-out and expiry, new CallNoticeTest. Unrelated: ColourGameTest.aRoundGoesRoundTheCall is flaky (about 1 in 16), not fixed."
+    },
+    {
+     "at": "2027-01-02T19:19:26Z",
+     "by": "android-ring",
+     "text": "[landing] In main and pushed: 55b58c4 (your f50f076 is included unchanged). The user asked for the merge. Please mark this claim done."
     }
    ],
    "owner": "android-ring-end",
