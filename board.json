@@ -37,9 +37,9 @@
     "android/src/test/java/chat/untethered/android/CallNoticeTest.kt",
     "docs/android.md"
    ],
-   "status": "working",
+   "status": "review",
    "title": "Android incoming-call dialog keeps ringing after the caller hangs up",
-   "updated": "2027-01-02T19:11:24Z",
+   "updated": "2027-01-02T19:11:26Z",
    "worktree": ".claude/worktrees/trusting-babbage-f7ac15"
   },
   "release-dev26": {
