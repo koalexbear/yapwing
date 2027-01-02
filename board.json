@@ -151,6 +151,11 @@
      "at": "2027-01-02T18:00:28Z",
      "by": "android-dm-label",
      "text": "[android-new-dm-label] shares android/src/main/java/chat/untethered/android/ChatModel.kt: ChatModel.kt: an m.direct account-data listener beside the verification listener, released on sign-out; nothing in the call code"
+    },
+    {
+     "at": "2027-01-02T18:00:55Z",
+     "by": "android-ring-end",
+     "text": "Builds on 61fe9f6 (my branch starts there). I'll add a check in CallController.kt that ends a shown ring when the caller leaves or another of your devices answers or declines, plus a small helper in CallSignal.kt and a test. I won't change how rings are accepted."
     }
    ],
    "owner": "android-ring",
