@@ -4,7 +4,6 @@ import android.app.*
 import android.content.*
 import android.net.Uri
 import android.os.Build
-import android.os.SystemClock
 import androidx.work.*
 import java.util.UUID
 import kotlinx.coroutines.*
@@ -444,33 +443,62 @@ class PushEventWorker(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
         declined: Deferred<Unit>,
     ) = coroutineScope {
         val over = launch { CallController.untilOver(client, ring) }
-        val posted = SystemClock.elapsedRealtime()
+        whileShowing(
+            lifetime = ring.expires - System.currentTimeMillis(),
+            showing = { PushActions.showing(app, ring) },
+            over = { over.isCompleted || declined.isCompleted },
+            // The open app and a call sync for themselves.
+            paused = { app.chatVisible || app.ongoingCall != null },
+            sync = {
+                try {
+                    app.account.syncedFromPush.set(true)
+                    // Other pushes wait for this to return, so don't poll for long.
+                    app.account.sync(client, 2_000u)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // Signed out from another device: you can't answer here any more.
+                    if ((e as? ClientException.MatrixApi)?.kind is ErrorKind.UnknownToken)
+                        PushActions.dismiss(app, profile, ring)
+                    delay(1_000)
+                }
+            },
+            dismiss = { PushActions.dismiss(app, profile, ring) },
+        )
+        over.cancel()
+    }
+}
+
+/**
+ * Repeats [sync] while a ring's notification is [showing], unless [paused], and calls
+ * [dismiss] once the ring is [over]. Nothing is left running when this returns: when the
+ * ring is over, when the notification is gone for any other reason, or after [lifetime].
+ */
+internal suspend fun whileShowing(
+    lifetime: Long,
+    showing: () -> Boolean,
+    over: () -> Boolean,
+    paused: () -> Boolean,
+    sync: suspend () -> Unit,
+    dismiss: () -> Unit,
+) {
+    withTimeoutOrNull(lifetime) {
         var shown = false
-        var sync: Job? = null
-        while (ring.expires > System.currentTimeMillis()) {
-            val showing = PushActions.showing(app, ring)
-            shown = shown || showing
+        var waited = 0
+        var syncing: Job? = null
+        while (true) {
+            val up = showing()
+            shown = shown || up
             // Android shows it a moment later, or never if the category is blocked.
-            if (!showing && (shown || SystemClock.elapsedRealtime() - posted > 2_000)) break
-            if (over.isCompleted || declined.isCompleted) {
-                PushActions.dismiss(app, profile, ring)
+            if (!up && (shown || waited >= 2_000)) break
+            if (over()) {
+                dismiss()
                 break
             }
-            // The open app and a call sync for themselves. Other pushes wait for our
-            // sync to return, so don't poll for long.
-            if (app.chatVisible || app.ongoingCall != null) sync?.cancel()
-            else if (sync?.isActive != true)
-                sync = launch {
-                    try {
-                        app.account.syncedFromPush.set(true)
-                        app.account.sync(client, 2_000u)
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (_: Exception) {
-                        delay(1_000)
-                    }
-                }
+            if (paused()) syncing?.cancel()
+            else if (syncing?.isActive != true) syncing = launch { sync() }
             delay(250)
+            waited += 250
         }
         coroutineContext.cancelChildren()
     }
