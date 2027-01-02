@@ -1,0 +1,5 @@
+Calls ring more reliably: also if your phone's clock is a little slow, and for the first call in a new chat.
+
+The ringing and the call notification now stop when the caller hangs up, or when you answer or decline on another device.
+
+New direct chats show up as direct chats straight away.
