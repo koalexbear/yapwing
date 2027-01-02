@@ -4,12 +4,12 @@ Written by `scripts/work.py`; see AGENTS.md. Don't edit by hand.
 
 | ID | Title | Agent | Branch | Status | Updated | Paths |
 |---|---|---|---|---|---|---|
-| android-new-dm-label | Android lists a newly joined DM as Room until the next event in it | android-dm-label | `claude/recursing-williamson-07f5db` | review | 2027-01-02T18:10:19Z | `android/src/main/java/chat/untethered/android/ChatModel.kt` |
 | android-ring-end | Android incoming-call dialog keeps ringing after the caller hangs up | android-ring-end | `claude/trusting-babbage-f7ac15` | working | 2027-01-02T18:55:57Z | `android/src/androidTest/java/chat/untethered/android/CallInvitationTest.kt`, `android/src/main/java/chat/untethered/android/CallController.kt`, `android/src/main/java/chat/untethered/android/CallControls.kt`, `android/src/main/java/chat/untethered/android/CallSignal.kt`, `android/src/main/java/chat/untethered/android/ChatModel.kt`, `android/src/main/java/chat/untethered/android/PushActions.kt`, `android/src/main/java/chat/untethered/android/ReadingPosition.kt`, `android/src/test/java/chat/untethered/android/CallNoticeTest.kt`, `docs/android.md` |
 | release-dev26 | Android release 0.1-dev.26 in the F-Droid repository | release-dev26 | `release-dev26` | working | 2027-01-02T18:49:30Z | `android/build.gradle.kts`, `fastlane/metadata/android/en-US/changelogs` |
 
 ## Done
 
+- 2027-01-02 **android-new-dm-label** Android lists a newly joined DM as Room until the next event in it (android-dm-label): merged as ebbec84 (a245128) and pushed. A new DM is listed as a DM within about 2 s of m.direct arriving, also after accepting an invitation in the app. Tested on an emulator, not on a physical phone.
 - 2027-01-02 **P1-P2-calls-windows-web** Calls in the Windows and browser clients (calls-windows-web): merged as 995021b (branch tip 9109499). Browser calls tested in Chromium and Firefox; Windows calls only under Wine. Not tried: a real Windows computer, the Windows client's camera, sound with a share there, Safari.
 - 2027-01-02 **android-ring-new-dm** Android shows no incoming-call dialog in a new encrypted DM (android-ring): merged as 61fe9f6 (in main via 995021b, pushed). The Android app rings when the phone's clock is up to a minute behind, and for the first call in a brand-new DM. Tested on an emulator with the Linux client, not on a physical phone.
 - 2027-01-02 **release-dev25** Android release 0.1-dev.25 in the F-Droid repository (release-dev25): merged as 095dcf9, tagged v0.1-dev.25, pushed, and published to the F-Droid repository on gh-pages (22da907); files online match the local ones. Same signer as dev.24; updated over dev.24 on an emulator and opened.
@@ -39,4 +39,3 @@ Written by `scripts/work.py`; see AGENTS.md. Don't edit by hand.
 - 2026-12-17 **android-yapwing** Yapwing Android preview: branding, share and call UI, notification registration and recovery (android-yapwing): Merged and verified on origin/main at e2b8d6f. Android 0.1-dev.17; Pixel and emulator share, call and direct alert checks passed, as did Android instrumentation, lint and all required desktop checks.
 - 2026-12-09 **direct-video-embed** Play direct video links in message previews (direct-video-embed): Merged and verified on origin/main at cea7d94; all 608 enabled tests and both cross-target checks passed.
 - 2026-12-08 **peer-audio-status** Show incoming microphone state per group call device (peer-audio-status): Merged and verified on origin/main at 7b32f1c. All 607 enabled tests and both cross-target checks passed.
-- 2026-12-08 **rtc-subscriber-retry** Diagnose and recover remote voice subscriber failures (rtc-subscriber-retry): Merged and verified on origin/main at c5d5fa3; includes subscriber diagnostics and secure HTTPS LiveKit endpoints.
