@@ -25,6 +25,9 @@ internal const val CALL_KEY = "io.element.call.encryption_keys"
 internal const val CALL_SLOT = "m.call#ROOM"
 private const val SLOT_EVENT = "org.matrix.msc4143.rtc.slot"
 
+// How far this phone's clock may be behind the homeserver's and still call.
+private const val CLOCK_SKEW = 60_000L
+
 internal data class CallPeer(
     val user: String,
     val device: String,
@@ -304,7 +307,7 @@ internal class CallSignal(val client: Client, val room: Room, private val video:
                     peerDevice.isBlank() ||
                     peerDevice == "*" ||
                     e.stateKey != "_${e.sender}_${peerDevice}_m.call" ||
-                    age !in -60_000L until c.optLong("expires", 14_400_000L) ||
+                    age !in -CLOCK_SKEW until c.optLong("expires", 14_400_000L) ||
                     e.stateKey == stateKey
             )
                 continue
@@ -373,16 +376,35 @@ internal class CallSignal(val client: Client, val room: Room, private val video:
     companion object {
         fun freshKey() = ByteArray(32).also { SecureRandom().nextBytes(it) }
 
-        fun offer(room: String, me: String, event: RoomMessageLikeEvent): CallOffer? {
+        fun offer(room: String, me: String, event: RoomMessageLikeEvent): CallOffer? =
+            if (event.encryptionInfo?.senderId != event.sender) null
+            else
+                offer(
+                    room,
+                    me,
+                    event.eventId,
+                    event.sender,
+                    event.timestamp.toLong(),
+                    JSONObject(event.contentJson),
+                )
+
+        /** For an event already known to be encrypted by its [sender]. */
+        fun offer(
+            room: String,
+            me: String,
+            event: String,
+            sender: String,
+            ts: Long,
+            body: JSONObject,
+        ): CallOffer? {
             val now = System.currentTimeMillis()
-            if (event.encryptionInfo?.senderId != event.sender || event.sender == me) return null
-            val body = JSONObject(event.contentJson)
-            val ts = event.timestamp.toLong()
+            if (sender == me) return null
             val lifetime = body.optLong("lifetime", 0).coerceIn(0, 45_000)
-            val expires = minOf(ts, body.optLong("sender_ts", ts)) + lifetime
+            // A ring from the future means our clock is behind: it was just sent.
+            val expires = minOf(now, ts, body.optLong("sender_ts", ts)) + lifetime
             if (
                 expires <= now ||
-                    ts > now + 5_000 ||
+                    ts > now + CLOCK_SKEW ||
                     body.optString("notification_type") != "ring" ||
                     body.optString("m.call.intent") !in setOf("audio", "video") ||
                     body.optString("slot_id", CALL_SLOT) != CALL_SLOT
@@ -400,8 +422,8 @@ internal class CallSignal(val client: Client, val room: Room, private val video:
                 return null
             return CallOffer(
                 room,
-                event.eventId,
-                event.sender,
+                event,
+                sender,
                 rel.getString("event_id"),
                 expires,
                 !direct,

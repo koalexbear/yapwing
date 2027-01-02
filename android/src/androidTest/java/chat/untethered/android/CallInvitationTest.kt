@@ -42,6 +42,14 @@ class CallInvitationTest {
             )
         fun parse(event: RoomMessageLikeEvent) = CallSignal.offer("!dm:example.org", me, event)
         assertEquals("\$member", parse(ring)?.membership)
+        // A phone whose clock is behind receives rings from its future. They ring
+        // for their own lifetime, no longer; a clock further off can't call at all.
+        val ahead = parse(ring.copy(timestamp = (now + 21_000).toULong(),
+            contentJson = body.put("sender_ts", now + 21_000).toString()))
+        assertEquals("\$member", ahead?.membership)
+        assertTrue(checkNotNull(ahead).expires <= System.currentTimeMillis() + 45_000)
+        assertNull(parse(ring.copy(timestamp = (now + 90_000).toULong())))
+        body.put("sender_ts", now)
         assertNull(parse(ring.copy(encryptionInfo = null)))
         assertNull(parse(ring.copy(sender = me)))
         assertNull(parse(ring.copy(contentJson = body.put("sender_ts", now - 60_000).toString())))
