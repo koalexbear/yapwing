@@ -31,10 +31,12 @@ internal class CallController(
     var offer by mutableStateOf<CallOffer?>(null)
         private set
 
-    private val watches = mutableMapOf<String, TaskHandle>()
+    private val watches = mutableMapOf<String, List<TaskHandle>>()
     // Rooms whose first call we looked up, and the rings we have seen.
     private val caughtUp = mutableSetOf<String>()
     private val heard = mutableSetOf<String>()
+    // Rings declined on another of our devices, maybe before we heard them here.
+    private val declined = mutableSetOf<String>()
     private var expiry: Job? = null
 
     fun rooms(channels: List<Channel>) {
@@ -47,12 +49,12 @@ internal class CallController(
                 }
                 .map { it.id }
                 .toSet()
-        for (id in watches.keys - dms) watches.remove(id)?.apply {
-            cancel()
-            close()
+        for (id in watches.keys - dms) watches.remove(id)?.forEach {
+            it.cancel()
+            it.close()
         }
         for (id in dms - watches.keys) client.getRoom(id)?.use { room ->
-            watches[id] =
+            watches[id] = listOf(
                 room.subscribeToMessageLikeEvents(
                     messageLikeEventTypeFromString(CALL_RING),
                     object : RoomMessageLikeEventsListener {
@@ -63,7 +65,23 @@ internal class CallController(
                             scope.launch { hear(ring) }
                         }
                     },
-                )
+                ),
+                room.subscribeToMessageLikeEvents(
+                    messageLikeEventTypeFromString(CALL_DECLINE),
+                    object : RoomMessageLikeEventsListener {
+                        override fun onEvent(event: RoomMessageLikeEvent) {
+                            val ring = CallSignal.declined(client.userId(), event) ?: return
+                            scope.launch {
+                                declined += ring
+                                if (offer?.event == ring) {
+                                    expiry?.cancel()
+                                    offer = null
+                                }
+                            }
+                        }
+                    },
+                ),
+            )
         }
         if (offer?.room !in dms) offer = null
         caughtUp.retainAll(dms)
@@ -90,30 +108,7 @@ internal class CallController(
                                 JSONObject(it.contentJson).optString("application") == "m.call"
                         }
                     if (answered) return@use null
-                    room.timeline().use { timeline ->
-                        val updates = UpdateChannel<List<CallOffer>>(UpdateChannel.UNLIMITED)
-                        val listener =
-                            timeline.addListener(
-                                object : TimelineListener {
-                                    override fun onUpdate(diff: List<TimelineDiff>) {
-                                        updates.trySend(
-                                            diff.flatMap { it.items() }
-                                                .mapNotNull { runCatching { it.ring(id, me) }.getOrNull() }
-                                        )
-                                    }
-                                }
-                            )
-                        try {
-                            withTimeoutOrNull(3_000) {
-                                var ring: CallOffer? = null
-                                while (ring == null) ring = updates.receive().lastOrNull()
-                                ring
-                            }
-                        } finally {
-                            listener.cancel()
-                            listener.close()
-                        }
-                    }
+                    room.timeline().use { it.ring(id, me) }
                 }
             }
         } catch (e: CancellationException) {
@@ -122,49 +117,10 @@ internal class CallController(
             null
         }
 
-    private fun TimelineDiff.items(): List<TimelineItem> =
-        when (this) {
-            is TimelineDiff.Reset -> values
-            is TimelineDiff.Append -> values
-            is TimelineDiff.PushBack -> listOf(value)
-            is TimelineDiff.PushFront -> listOf(value)
-            is TimelineDiff.Insert -> listOf(value)
-            is TimelineDiff.Set -> listOf(value)
-            else -> emptyList()
-        }
-
-    private fun TimelineItem.ring(room: String, me: String): CallOffer? = use {
-        val item = asEvent() ?: return null
-        try {
-            val content = item.content as? TimelineItemContent.RtcNotification ?: return null
-            val event = item.eventOrTransactionId as? EventOrTransactionId.EventId ?: return null
-            // The same bar as a live ring: encrypted, by the sender it names.
-            val shield = item.lazyProvider.getShields(false)
-            val code = (shield as? ShieldState.Red)?.code ?: (shield as? ShieldState.Grey)?.code
-            if (
-                me in content.declinedBy ||
-                    code == TimelineEventShieldStateCode.SENT_IN_CLEAR ||
-                    code == TimelineEventShieldStateCode.MISMATCHED_SENDER
-            )
-                return null
-            val json = JSONObject(item.lazyProvider.latestJson() ?: return null)
-            if (json.optString("type") != CALL_RING) return null
-            CallSignal.offer(
-                room,
-                me,
-                event.eventId,
-                item.sender,
-                item.timestamp.toLong(),
-                json.getJSONObject("content"),
-            )
-        } finally {
-            item.destroy()
-        }
-    }
-
     internal suspend fun incoming(ring: CallOffer) {
         fun canRing() =
             ring.room in watches &&
+                ring.event !in declined &&
                 active == null &&
                 offer == null &&
                 ring.expires > System.currentTimeMillis() &&
@@ -176,12 +132,76 @@ internal class CallController(
         expiry?.cancel()
         expiry =
             scope.launch {
-                delay((checked.expires - System.currentTimeMillis()).coerceAtLeast(0))
+                withTimeoutOrNull(checked.expires - System.currentTimeMillis()) {
+                    untilOver(client, checked)
+                }
                 if (offer == checked) offer = null
             }
     }
 
     companion object {
+        /** The ring that a push named, when an earlier sync already took its event. */
+        internal suspend fun pushedRing(client: Client, room: Room, event: String): CallOffer? =
+            try {
+                matrixIo {
+                    val isRing =
+                        room.loadOrFetchEvent(event).use {
+                            (it.content() as? TimelineEventContent.MessageLike)?.content is
+                                MessageLikeEventContent.RtcNotification
+                        }
+                    if (!isRing) null
+                    else
+                        room.around(event, 0u)
+                            .use { it.ring(room.id(), client.userId()) }
+                            ?.takeIf { it.event == event }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            }
+
+        /**
+         * Waits until [ring]'s caller leaves the call or another of our devices joins it.
+         * If we can't tell, keeps waiting: the ring's own lifetime ends it.
+         */
+        internal suspend fun untilOver(client: Client, ring: CallOffer) =
+            try {
+                matrixIo {
+                    client.getRoom(ring.room)?.use { room ->
+                        val members = stateEventTypeFromString(CALL_MEMBER)
+                        val changes = UpdateChannel<Unit>(UpdateChannel.CONFLATED)
+                        val listener =
+                            room.subscribeToStateEvents(
+                                members,
+                                object : RoomStateEventsListener {
+                                    override fun onUpdate(events: List<RoomStateEvent>) {
+                                        changes.trySend(Unit)
+                                    }
+                                },
+                            )
+                        try {
+                            while (
+                                CallSignal.stillRinging(
+                                    ring,
+                                    client.userId(),
+                                    client.deviceId(),
+                                    room.stateEvents(members),
+                                )
+                            )
+                                changes.receive()
+                        } finally {
+                            listener.cancel()
+                            listener.close()
+                        }
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                awaitCancellation()
+            }
+
         internal suspend fun validateCallOffer(client: Client, ring: CallOffer): CallOffer? =
             try {
                 matrixIo {
@@ -223,8 +243,9 @@ internal class CallController(
                                 }
                         )
                             return@use null
+                        val members = room.stateEvents(stateEventTypeFromString(CALL_MEMBER))
                         val member =
-                            room.stateEvents(stateEventTypeFromString(CALL_MEMBER)).find {
+                            members.find {
                                 it.sender == ring.caller &&
                                     (it.eventId == ring.membership ||
                                         ring.device != null &&
@@ -266,7 +287,9 @@ internal class CallController(
                         ring.copy(
                             device = device,
                             created = data.optLong("created_ts", member.timestamp?.toLong() ?: 0),
-                        )
+                        ).takeIf {
+                            CallSignal.stillRinging(it, client.userId(), client.deviceId(), members)
+                        }
                     }
                 }
             } catch (e: CancellationException) {
@@ -340,7 +363,7 @@ internal class CallController(
     }
 
     fun close() {
-        watches.values.forEach {
+        watches.values.flatten().forEach {
             it.cancel()
             it.close()
         }
@@ -348,5 +371,71 @@ internal class CallController(
         offer = null
         expiry?.cancel()
         active?.end()
+    }
+}
+
+/** The latest ring in the first part of this timeline that has one. */
+private suspend fun Timeline.ring(room: String, me: String): CallOffer? {
+    val updates = UpdateChannel<List<CallOffer>>(UpdateChannel.UNLIMITED)
+    val listener =
+        addListener(
+            object : TimelineListener {
+                override fun onUpdate(diff: List<TimelineDiff>) {
+                    updates.trySend(
+                        diff.flatMap { it.items() }
+                            .mapNotNull { runCatching { it.ring(room, me) }.getOrNull() }
+                    )
+                }
+            }
+        )
+    return try {
+        withTimeoutOrNull(3_000) {
+            var ring: CallOffer? = null
+            while (ring == null) ring = updates.receive().lastOrNull()
+            ring
+        }
+    } finally {
+        listener.cancel()
+        listener.close()
+    }
+}
+
+private fun TimelineDiff.items(): List<TimelineItem> =
+    when (this) {
+        is TimelineDiff.Reset -> values
+        is TimelineDiff.Append -> values
+        is TimelineDiff.PushBack -> listOf(value)
+        is TimelineDiff.PushFront -> listOf(value)
+        is TimelineDiff.Insert -> listOf(value)
+        is TimelineDiff.Set -> listOf(value)
+        else -> emptyList()
+    }
+
+private fun TimelineItem.ring(room: String, me: String): CallOffer? = use {
+    val item = asEvent() ?: return null
+    try {
+        val content = item.content as? TimelineItemContent.RtcNotification ?: return null
+        val event = item.eventOrTransactionId as? EventOrTransactionId.EventId ?: return null
+        // The same bar as a live ring: encrypted, by the sender it names.
+        val shield = item.lazyProvider.getShields(false)
+        val code = (shield as? ShieldState.Red)?.code ?: (shield as? ShieldState.Grey)?.code
+        if (
+            me in content.declinedBy ||
+                code == TimelineEventShieldStateCode.SENT_IN_CLEAR ||
+                code == TimelineEventShieldStateCode.MISMATCHED_SENDER
+        )
+            return null
+        val json = JSONObject(item.lazyProvider.latestJson() ?: return null)
+        if (json.optString("type") != CALL_RING) return null
+        CallSignal.offer(
+            room,
+            me,
+            event.eventId,
+            item.sender,
+            item.timestamp.toLong(),
+            json.getJSONObject("content"),
+        )
+    } finally {
+        item.destroy()
     }
 }

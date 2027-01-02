@@ -80,7 +80,7 @@ To check an update with two disposable accounts, place a call in each direction 
 
 ## Notifications when the app is closed
 
-With UnifiedPush registered, a fresh encrypted call invitation in a joined DM can ring when the app is closed. **Answer** opens the call; **Decline** responds without starting the microphone. An expired invitation cannot start a call. Message notifications also offer **Reply** on the unlocked phone. A reply is sent through the room’s Matrix timeline, with its normal encryption and a link to the original event.
+With UnifiedPush registered, a fresh encrypted call invitation in a joined DM can ring when the app is closed. **Answer** opens the call; **Decline** responds without starting the microphone. The notification disappears when the caller hangs up, or when you answer or decline on another device. To notice that, Yapwing syncs in the background while the notification is showing, at most 45 seconds per call. An expired invitation cannot start a call. Message notifications also offer **Reply** on the unlocked phone. A reply is sent through the room’s Matrix timeline, with its normal encryption and a link to the original event.
 
 Open **Account → Notifications** to check delivery. Android’s permission alone doesn’t set up background alerts. If Android has blocked the app or its **Messages** channel, tap **Android notification settings**. Then choose a delivery method:
 

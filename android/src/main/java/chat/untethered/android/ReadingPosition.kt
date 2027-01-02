@@ -12,10 +12,10 @@ internal data class ReadingPosition(val event: String, val offset: Int = 0, val 
 internal data class ScrollTarget(val position: ReadingPosition, val highlight: Boolean, val fromAlert: Boolean = false,
                                  val thread: String? = null)
 
-internal suspend fun Room.around(event: String): Timeline = timelineWithConfiguration(TimelineConfiguration(
+internal suspend fun Room.around(event: String, context: UShort = 100u): Timeline = timelineWithConfiguration(TimelineConfiguration(
     // /context splits its limit between before and after the target. Leave enough
     // older rows to fill a phone even when the saved anchor sits at the bottom.
-    focus = TimelineFocus.Event(event, 100u, TimelineEventFocusThreadMode.Automatic(false)),
+    focus = TimelineFocus.Event(event, context, TimelineEventFocusThreadMode.Automatic(false)),
     filter = TimelineFilter.All, internalIdPrefix = null, dateDividerMode = DateDividerMode.DAILY,
     trackReadReceipts = TimelineReadReceiptTracking.DISABLED, reportUtds = false))
 

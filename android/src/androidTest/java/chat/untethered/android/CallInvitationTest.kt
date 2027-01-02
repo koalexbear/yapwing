@@ -8,8 +8,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.matrix.rustcomponents.sdk.EventEncryptionInfo
 import org.matrix.rustcomponents.sdk.RoomMessageLikeEvent
+import org.matrix.rustcomponents.sdk.RoomStateEvent
 import org.matrix.rustcomponents.sdk.ShieldState
 import uniffi.ruma_events.messageLikeEventTypeFromString
+import uniffi.ruma_events.stateEventTypeFromString
 
 @RunWith(AndroidJUnit4::class)
 class CallInvitationTest {
@@ -57,5 +59,55 @@ class CallInvitationTest {
             .put("sender_ts", now)
             .put("m.mentions", JSONObject().put("user_ids", JSONArray().put(caller)))
         assertNull(parse(ring.copy(contentJson = body.toString())))
+    }
+
+    @Test
+    fun aRingEndsWithItsCallerOrAnAnswerElsewhereButNotWithARenewal() {
+        val now = System.currentTimeMillis()
+        val me = "@listener:example.org"
+        val caller = "@caller:example.org"
+        val ring = CallOffer("!dm:example.org", "\$ring", caller, "\$member", now + 45_000, false,
+            device = "CALLER", created = now)
+        fun member(user: String, device: String, created: Long?, event: String = "\$member",
+            expires: Long = 300_000) =
+            RoomStateEvent(
+                stateEventTypeFromString(CALL_MEMBER),
+                "_${user}_${device}_m.call",
+                user,
+                JSONObject().put("application", "m.call").put("device_id", device)
+                    .put("created_ts", created).put("expires", expires).toString(),
+                event,
+                now.toULong(),
+            )
+        fun rings(vararg members: RoomStateEvent) =
+            CallSignal.stillRinging(ring, me, "PHONE", members.toList())
+        val calling = member(caller, "CALLER", now)
+        assertTrue(rings(calling))
+        // Renewed, also by a client that first names the start when it renews.
+        assertTrue(rings(member(caller, "CALLER", now, "\$renewed", 340_000)))
+        assertTrue(rings(member(caller, "CALLER", null)))
+        // Hung up, hung up and called again, or still in a call on another device only.
+        assertFalse(rings())
+        assertFalse(rings(calling.copy(contentJson = "{}")))
+        assertFalse(rings(member(caller, "CALLER", now + 10_000, "\$again")))
+        assertFalse(rings(member(caller, "TABLET", now)))
+        // Answered on another device. This phone's own last call doesn't count, nor
+        // does one that another device never left, nor another member of a group DM.
+        assertFalse(rings(calling, member(me, "DESKTOP", now + 5_000)))
+        assertTrue(rings(calling, member(me, "PHONE", now - 5_000)))
+        assertTrue(rings(calling, member(me, "DESKTOP", now - 900_000)))
+        assertTrue(rings(calling, member("@third:example.org", "THIRD", now)))
+    }
+
+    @Test
+    fun onlyYourOwnDeclineEndsYourRing() {
+        val me = "@listener:example.org"
+        val body = JSONObject().put("m.relates_to",
+            JSONObject().put("rel_type", "m.reference").put("event_id", "\$ring"))
+        val decline = RoomMessageLikeEvent(messageLikeEventTypeFromString(CALL_DECLINE), "\$decline",
+            me, 0uL, body.toString(), null)
+        assertEquals("\$ring", CallSignal.declined(me, decline))
+        assertNull(CallSignal.declined(me, decline.copy(sender = "@third:example.org")))
+        assertNull(CallSignal.declined(me, decline.copy(contentJson = "{}")))
     }
 }
