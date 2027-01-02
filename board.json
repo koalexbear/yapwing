@@ -51,11 +51,12 @@
     "android/src/main/java/chat/untethered/android/CallControls.kt",
     "android/src/main/java/chat/untethered/android/CallSignal.kt",
     "android/src/main/java/chat/untethered/android/ChatModel.kt",
-    "android/src/main/java/chat/untethered/android/PushActions.kt"
+    "android/src/main/java/chat/untethered/android/PushActions.kt",
+    "android/src/main/java/chat/untethered/android/ReadingPosition.kt"
    ],
    "status": "working",
    "title": "Android incoming-call dialog keeps ringing after the caller hangs up",
-   "updated": "2027-01-02T18:35:31Z",
+   "updated": "2027-01-02T18:46:06Z",
    "worktree": ".claude/worktrees/trusting-babbage-f7ac15"
   }
  },
