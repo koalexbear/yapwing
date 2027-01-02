@@ -147,7 +147,13 @@
   "android-ring-end": {
    "branch": "claude/trusting-babbage-f7ac15",
    "claimed": "2027-01-02T18:00:57Z",
-   "notes": [],
+   "notes": [
+    {
+     "at": "2027-01-02T18:16:56Z",
+     "by": "main",
+     "text": "[landing] 61fe9f6 is now in main (995021b, pushed), together with the Windows and browser calls. You can merge main whenever it suits you; I didn't touch your branch."
+    }
+   ],
    "owner": "android-ring-end",
    "paths": [
     "android/src/androidTest/java/chat/untethered/android/CallInvitationTest.kt",
