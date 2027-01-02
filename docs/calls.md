@@ -335,8 +335,8 @@ It has been tried only on test servers of our own, with pretend cameras and micr
   Firefox's own screen, drawing and the game weren't tried there.
 - **With the Android client:** one call each way in a DM, with Chromium and an older
   preview build in an emulator. They connected and cameras showed both ways; the emulator
-  had no sound to check. The phone didn't ring when the browser called, nor when the Linux
-  client did, so there the call was joined from the DM.
+  had no sound to check. The phone didn't ring then; it does now when the Linux client
+  calls, but that hasn't been tried again from a browser.
 - **Not tried:** Safari, phones' browsers, real microphones and cameras, and a public
   homeserver.
 
