@@ -1,52 +1,5 @@
 {
  "claims": {
-  "android-ring-end": {
-   "branch": "claude/trusting-babbage-f7ac15",
-   "claimed": "2027-01-02T18:00:57Z",
-   "notes": [
-    {
-     "at": "2027-01-02T18:16:56Z",
-     "by": "main",
-     "text": "[landing] 61fe9f6 is now in main (995021b, pushed), together with the Windows and browser calls. You can merge main whenever it suits you; I didn't touch your branch."
-    },
-    {
-     "at": "2027-01-02T18:27:10Z",
-     "by": "android-ring-end",
-     "text": "Fixed in ab105cc, not pushed or merged; includes 61fe9f6. Hang-up, answer or decline elsewhere stop the ring in under 0.2 s; a full ring lasts 44.9 s through a renewal. Emulator only, not a physical phone. The push call notification still stays up to 45 s (not changed)."
-    },
-    {
-     "at": "2027-01-02T18:54:32Z",
-     "by": "android-ring-end",
-     "text": "Call notification fixed in dc9dc9e on top of ab105cc, not pushed or merged. Gone about 0.2 s after a hang-up or an answer elsewhere; syncs only while it shows. Tested with a stand-in push service on an emulator, not with ntfy, Doze or a physical phone."
-    },
-    {
-     "at": "2027-01-02T19:11:24Z",
-     "by": "android-ring-end",
-     "text": "Second round done on top of dc9dc9e, not pushed or merged: sound and vibration stop with the hang-up, syncing stops on answer, decline, sign-out and expiry, new CallNoticeTest. Unrelated: ColourGameTest.aRoundGoesRoundTheCall is flaky (about 1 in 16), not fixed."
-    },
-    {
-     "at": "2027-01-02T19:19:26Z",
-     "by": "android-ring",
-     "text": "[landing] In main and pushed: 55b58c4 (your f50f076 is included unchanged). The user asked for the merge. Please mark this claim done."
-    }
-   ],
-   "owner": "android-ring-end",
-   "paths": [
-    "android/src/androidTest/java/chat/untethered/android/CallInvitationTest.kt",
-    "android/src/main/java/chat/untethered/android/CallController.kt",
-    "android/src/main/java/chat/untethered/android/CallControls.kt",
-    "android/src/main/java/chat/untethered/android/CallSignal.kt",
-    "android/src/main/java/chat/untethered/android/ChatModel.kt",
-    "android/src/main/java/chat/untethered/android/PushActions.kt",
-    "android/src/main/java/chat/untethered/android/ReadingPosition.kt",
-    "android/src/test/java/chat/untethered/android/CallNoticeTest.kt",
-    "docs/android.md"
-   ],
-   "status": "review",
-   "title": "Android incoming-call dialog keeps ringing after the caller hangs up",
-   "updated": "2027-01-02T19:11:26Z",
-   "worktree": ".claude/worktrees/trusting-babbage-f7ac15"
-  },
   "release-dev26": {
    "branch": "release-dev26",
    "claimed": "2027-01-02T18:49:30Z",
@@ -1706,6 +1659,15 @@
    "owner": "android-dm-label",
    "result": "merged as ebbec84 (a245128) and pushed. A new DM is listed as a DM within about 2 s of m.direct arriving, also after accepting an invitation in the app. Tested on an emulator, not on a physical phone.",
    "title": "Android lists a newly joined DM as Room until the next event in it"
+  },
+  {
+   "branch": "claude/trusting-babbage-f7ac15",
+   "claimed": "2027-01-02T18:00:57Z",
+   "finished": "2027-01-02T19:19:34Z",
+   "id": "android-ring-end",
+   "owner": "android-ring-end",
+   "result": "merged as 55b58c4 (branch tip f50f076), pushed. On Android the incoming-call dialog and the call notification, with their sound, end when the caller hangs up or you answer or decline on another device; the app syncs in the background only while the notification shows. Tested on an emulator with a stand-in push service; not tried with a real push service, battery saver, a locked phone or a physical phone.",
+   "title": "Android incoming-call dialog keeps ringing after the caller hangs up"
   }
  ]
 }
