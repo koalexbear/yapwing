@@ -38,6 +38,11 @@
      "at": "2027-01-02T17:14:37Z",
      "by": "calls-windows-web",
      "text": "9109499 pushed: Windows calls work under Wine with Linux, Chromium and Element; never tried on real Windows. Waiting for the user to try it; not merged."
+    },
+    {
+     "at": "2027-01-02T18:00:02Z",
+     "by": "land-calls-and-ring",
+     "text": "[landing] The user asked me to merge this branch into main. I'm testing it together with the other branch in /home/chris/untethered-landing and will update the docs line about the phone not ringing. Please leave the branch as it is; I'll tell you when it's in."
     }
    ],
    "owner": "calls-windows-web",
