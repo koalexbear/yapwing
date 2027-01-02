@@ -58,6 +58,20 @@
    "title": "Android incoming-call dialog keeps ringing after the caller hangs up",
    "updated": "2027-01-02T18:46:06Z",
    "worktree": ".claude/worktrees/trusting-babbage-f7ac15"
+  },
+  "release-dev26": {
+   "branch": "release-dev26",
+   "claimed": "2027-01-02T18:49:30Z",
+   "notes": [],
+   "owner": "release-dev26",
+   "paths": [
+    "android/build.gradle.kts",
+    "fastlane/metadata/android/en-US/changelogs"
+   ],
+   "status": "working",
+   "title": "Android release 0.1-dev.26 in the F-Droid repository",
+   "updated": "2027-01-02T18:49:30Z",
+   "worktree": "../untethered-dev26"
   }
  },
  "done": [
