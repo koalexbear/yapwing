@@ -60,9 +60,9 @@
     "android/src/main/java/chat/untethered/android/ReadingPosition.kt",
     "docs/android.md"
    ],
-   "status": "working",
+   "status": "review",
    "title": "Android incoming-call dialog keeps ringing after the caller hangs up",
-   "updated": "2027-01-02T18:54:32Z",
+   "updated": "2027-01-02T18:54:34Z",
    "worktree": ".claude/worktrees/trusting-babbage-f7ac15"
   },
   "release-dev26": {
