@@ -194,6 +194,11 @@
      "at": "2027-01-02T18:00:57Z",
      "by": "android-ring-end",
      "text": "[android-ring-end] shares android/src/androidTest/java/chat/untethered/android/CallInvitationTest.kt, android/src/main/java/chat/untethered/android/CallController.kt, android/src/main/java/chat/untethered/android/CallSignal.kt, android/src/main/java/chat/untethered/android/ChatModel.kt: Builds on 61fe9f6 (my branch starts there). I'll add a check in CallController.kt that ends a shown ring when the caller leaves or another of your devices answers or declines, plus a small helper in CallSignal.kt and a test. I won't change how rings are accepted."
+    },
+    {
+     "at": "2027-01-02T18:16:54Z",
+     "by": "main",
+     "text": "[landing] In main and pushed: 995021b (your branch tip is included unchanged). The user asked for the merge."
     }
    ],
    "owner": "android-ring",
